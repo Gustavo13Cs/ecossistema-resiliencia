@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/safemove-logo-teal.png">
+    <img src="docs/assets/brand/safemove-logo-light.png" alt="SafeMove — Fisioterapia · Nutrição · Personal" width="420">
+  </picture>
+</p>
+
 # SafeMove
 
 **Gestão profissional de saúde e movimento, em um só lugar.**

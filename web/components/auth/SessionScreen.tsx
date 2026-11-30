@@ -1,6 +1,6 @@
 import { useId } from "react"
-import Image from "next/image"
 import { ShieldCheck, WifiOff } from "lucide-react"
+import { SafeMoveBrand } from "@/components/brand/SafeMoveBrand"
 import { Button } from "@/components/ui/button"
 import styles from "./SessionScreen.module.css"
 
@@ -19,8 +19,7 @@ export function SessionScreen({ title, description, isOffline = false, onRetry }
   return (
     <div className={styles.screen}>
       <div className={styles.brand}>
-        <Image src="/logo.png" alt="" width={32} height={32} sizes="32px" priority />
-        <span>SafeMove</span>
+        <SafeMoveBrand iconSize={32} priority />
       </div>
 
       <section

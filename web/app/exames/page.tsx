@@ -144,7 +144,7 @@ ${order.markers.map((m, i) => `${i + 1}. ${m}`).join("\n")}
 ⚠️ *Orientações de Preparo:*
 ${order.preparationInstructions}
 
-_Documento emitido via SafeMove - Sistema Integrado de Saúde & Nutrição_`
+_Documento emitido via SafeMove · Saúde & Movimento_`
 
     navigator.clipboard.writeText(text)
     setCopiedOrderId(order.id)

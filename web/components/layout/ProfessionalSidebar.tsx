@@ -1,8 +1,8 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { SafeMoveBrand } from "@/components/brand/SafeMoveBrand"
 import {
   Apple,
   BookOpen,
@@ -79,18 +79,13 @@ export function ProfessionalSidebar({
       <div className="border-b border-[var(--sm-border)] px-7 pb-6 pt-8">
         <Link
           href="/home"
-          className="inline-flex items-center gap-3 text-[var(--sm-ink)] no-underline"
+          className="inline-flex items-center no-underline"
         >
-          <Image
-            src="/logo.png"
-            alt=""
-            width={36}
-            height={36}
-            sizes="36px"
-            className="size-9 shrink-0 object-contain drop-shadow-sm transition-transform hover:scale-105"
+          <SafeMoveBrand
+            iconSize={36}
             priority
+            className="transition-transform hover:[&_img]:scale-105"
           />
-          <span className="text-xl font-extrabold tracking-[-0.025em]">SafeMove</span>
         </Link>
         <p className="mt-5 text-sm font-semibold text-[var(--sm-brand)]">
           Área de {workspace.areaLabel}

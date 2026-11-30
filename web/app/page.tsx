@@ -1,6 +1,6 @@
-import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, LockKeyhole } from "lucide-react"
+import { SafeMoveBrand } from "@/components/brand/SafeMoveBrand"
 import { ProfessionalAreas } from "@/components/marketing/ProfessionalAreas"
 
 const primaryAction =
@@ -19,18 +19,9 @@ export default function LandingPage() {
         >
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-3 text-lg font-bold tracking-[-0.02em]"
+            className="inline-flex min-h-11 items-center"
           >
-            <Image
-              src="/logo.png"
-              alt=""
-              width={32}
-              height={32}
-              sizes="32px"
-              className="size-8 object-contain"
-              priority
-            />
-            <span>SafeMove</span>
+            <SafeMoveBrand iconSize={36} showTagline priority />
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
@@ -146,16 +137,9 @@ export default function LandingPage() {
       </main>
 
       <footer className="bg-[var(--sm-ink)] px-4 pb-8 text-sm text-[var(--sm-inverse-muted)] sm:px-6 lg:px-8">
-        <div className="mx-auto flex w-full max-w-[76rem] items-center gap-2.5 border-t border-[var(--sm-inverse-border)] pt-6">
-          <Image
-            src="/logo.png"
-            alt=""
-            width={20}
-            height={20}
-            sizes="20px"
-            className="size-5 object-contain"
-          />
-          <span>SafeMove · Workspace profissional</span>
+        <div className="mx-auto flex w-full max-w-[76rem] flex-wrap items-center gap-2 border-t border-[var(--sm-inverse-border)] pt-6">
+          <SafeMoveBrand iconSize={20} tone="inverse" wordmarkClassName="text-sm font-bold" />
+          <span className="text-[var(--sm-inverse-muted)]">· Fisioterapia · Nutrição · Personal</span>
         </div>
       </footer>
     </div>

@@ -64,8 +64,8 @@ export function MobileNavigation({ user, role, roleLabel }: MobileNavigationProp
                 className="size-9 shrink-0 object-contain drop-shadow-sm"
               />
               <div>
-                <p className="text-lg font-extrabold tracking-[-0.025em] text-[var(--sm-ink)]">
-                  SafeMove
+                <p className="text-lg font-extrabold tracking-[-0.03em] text-[var(--sm-ink)]">
+                  Safe<span className="text-[var(--sm-brand)]">Move</span>
                 </p>
                 <p className="text-xs font-semibold text-[var(--sm-brand)]">
                   Área de {workspace.areaLabel}

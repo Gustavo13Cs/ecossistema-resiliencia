@@ -12,7 +12,8 @@ export interface ManagementPrintInput {
 const styles = `
           body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px; color: #0f172a; line-height: 1.5; }
           .header { border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; }
-          .logo { font-size: 22px; font-weight: 800; color: #059669; }
+          .logo { font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -0.03em; }
+          .logo-accent { color: #0f766e; }
           .sub { font-size: 13px; color: #64748b; margin-top: 4px; }
           .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 30px; }
           .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; text-align: left; }
@@ -30,8 +31,8 @@ export function buildManagementReportPrintHtml(input: ManagementPrintInput): str
   return buildPrintDocument({ title: "SafeMove — Relatório Gerencial Executivo", css: styles, body: `
         <div class="header">
           <div>
-            <div class="logo">SAFEMOVE HEALTH & MANAGEMENT</div>
-            <div class="sub">Relatório Gerencial Clínico • Nutrição & Consultório Privado</div>
+            <div class="logo">Safe<span class="logo-accent">Move</span></div>
+            <div class="sub">Relatório Gerencial Clínico · Fisioterapia · Nutrição · Personal</div>
           </div>
           <div style="text-align: right; font-size: 12px; color: #64748b;">
             Período: <strong><span class="period">${escapeHtml(input.period)}</span></strong><br/>
