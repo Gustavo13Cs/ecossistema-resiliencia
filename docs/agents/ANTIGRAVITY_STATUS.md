@@ -8,13 +8,15 @@
 
 ## Current Task
 
-- _Nenhuma tarefa em andamento._ (Última entrega: **Nova identidade visual e logomarca oficial SafeMove** na branch `agent/antigravity/brand-logo-update`.)
+- _Nenhuma tarefa em andamento._ (Última entrega: **Atualização completa do `README.md` na `main`**.)
 
 ---
 
 ## Completed
 
 | Data | Tarefa | Branch |
+|------|--------|--------|
+| 2026-11-30 | Atualização completa do `README.md` na `main` refletindo a plataforma multidisciplinar concluída: remoção de avisos legados de migração em andamento, detalhamento completo das funcionalidades por área (`Fisioterapia`, `Nutrição`, `Personal` e núcleo compartilhado `Client`/Agenda), tabela de stack atualizada, árvore de diretórios 100% sincronizada com `api/` (18 módulos), `web/` (rotas App Router e componentes) e `docs/`, comandos reais de execução/testes e resumo de segurança/RLS. Links locais verificados e `git diff --check` aprovado. | `main` |
 |------|--------|--------|
 | 2026-11-30 | Nova identidade visual e logomarca oficial SafeMove (`Fisioterapia · Nutrição · Personal`): arquivamento das 3 fontes em `docs/assets/brand/`, refatoração de `web/scripts/generate-all-assets.mjs` e regeneração de todos os ícones, favicons (`icon-light-32x32.png`, `icon-dark-32x32.png`, `apple-icon.png` `#0f766e`, `favicon.ico`, `icon.svg`, `logo.png` `512×512` RGBA transparente, `logo-icon.png`, `logo-horizontal.png`, `logo-banner.png`, `placeholder-logo.*`), atualização de `web/app/layout.tsx`, criação de `SafeMoveBrand` (`SafeMoveBrand.tsx` + `SafeMoveBrand.test.tsx`), integração em `page.tsx`, `login/page.tsx`, `register/page.tsx`, `ProfessionalSidebar.tsx`, `MobileNavigation.tsx` e `SessionScreen.tsx`, atualização dos cabeçalhos tipográficos em `lab-print-document.ts`, `management-print-document.ts`, `exames/page.tsx` e `<picture>` responsivo no `README.md`. Verificações Web: `typecheck`, `eslint . --max-warnings=0`, `13/13` suítes Vitest (`125/125` testes), `next build` + `postbuild` (`36/36` páginas e `313` diretórios standalone). | `agent/antigravity/brand-logo-update` |
 |------|--------|--------|
