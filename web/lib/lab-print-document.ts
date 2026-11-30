@@ -5,7 +5,8 @@ const styles = `
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 40px; color: #1e293b; }
   @page { size: A4; margin: 16mm; }
   .header { border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; }
-  .logo { font-size: 20px; font-weight: 800; }
+  .logo { font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.03em; }
+  .logo-accent { color: #0f766e; }
   .patient-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; font-size: 14px; }
   h2 { font-size: 14px; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-top: 24px; }
   ol { padding-left: 20px; font-size: 14px; line-height: 1.8; }
@@ -16,7 +17,7 @@ const styles = `
   th, td { padding: 8px; text-align: left; border-bottom: 1px solid #e2e8f0; }
 `
 function header(dateLabel: string) {
-  return `<div class="header"><div class="logo">SAFEMOVE</div><div>Data: <span class="date">${escapeHtml(dateLabel)}</span></div></div>`
+  return `<div class="header"><div class="logo">Safe<span class="logo-accent">Move</span></div><div>Data: <span class="date">${escapeHtml(dateLabel)}</span></div></div>`
 }
 export function buildLabOrderPrintHtml(order: IssuedLabOrder, dateLabel: string): string {
   return buildPrintDocument({

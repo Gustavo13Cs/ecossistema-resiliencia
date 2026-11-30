@@ -1,137 +1,109 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import sharp from 'sharp';
 
-// Generate production assets from the high-resolution logo:
-// 1. Process 1024x1024 image:
-// - Keep all content inside the circle (plate, fork, avocado, lime, greens) crisp and original
-// - Make background outside the circle 100% transparent with clean anti-aliasing
-// - Crop tightly and center as an exact square
-// 2. Export:
-// - web/public/logo.png (512x512)
-// - web/public/logo-icon.png (192x192)
-// - web/public/icon.png (32x32 and 192x192)
-// - web/public/apple-icon.png (180x180)
-// - web/public/icon-light-32x32.png (32x32)
-// - web/public/icon-dark-32x32.png (32x32)
-// - web/public/favicon.ico (multi-size ico: 16, 32, 48)
-// - web/public/icon.svg (SVG representation)
-// - web/app/favicon.ico
-// - web/app/icon.png
-// - web/app/apple-icon.png
+// Generate deterministic production brand assets from docs/assets/brand/:
+// - safemove-icon.png (1024x1024 RGBA circular mark)
+// - safemove-logo-light.png (1024x319 RGBA horizontal lockup)
+// - safemove-logo-teal.png (1024x393 RGBA teal banner with inverted circular mark)
 
-const inputPath = 'C:/Users/gusta/.gemini/antigravity-ide/brain/cbabcbec-d66c-4943-8056-fae34748397a/.user_uploaded/media_1790813980479.png';
-const img = sharp(inputPath);
-const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
-const { width, height } = info;
+const scriptDir = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const webDir = path.resolve(scriptDir, '..');
+const repoRoot = path.resolve(webDir, '..');
+const brandDir = path.join(repoRoot, 'docs', 'assets', 'brand');
+const webPublic = path.join(webDir, 'public');
+const webApp = path.join(webDir, 'app');
 
-// Corner background color
-const bgR = 251, bgG = 251, bgB = 250;
+const iconSourcePath = path.join(brandDir, 'safemove-icon.png');
+const horizLightPath = path.join(brandDir, 'safemove-logo-light.png');
+const horizTealPath = path.join(brandDir, 'safemove-logo-teal.png');
 
-// Build transparency mask starting from borders
-const visited = new Uint8Array(width * height);
-const alphaChannel = new Uint8Array(width * height);
-alphaChannel.fill(255); // Default opaque
+const iconMaster = sharp(iconSourcePath).ensureAlpha();
 
-const queue = [];
-function pushPixel(x, y) {
-  if (x < 0 || x >= width || y < 0 || y >= height) return;
-  const idx = y * width + x;
-  if (visited[idx]) return;
-  visited[idx] = 1;
-  queue.push(x, y);
-}
+const png512 = await iconMaster.clone().resize(512, 512, { kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toBuffer();
+const png192 = await iconMaster.clone().resize(192, 192, { kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toBuffer();
+const png48 = await iconMaster.clone().resize(48, 48, { kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toBuffer();
+const png32 = await iconMaster.clone().resize(32, 32, { kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toBuffer();
+const png16 = await iconMaster.clone().resize(16, 16, { kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toBuffer();
 
-// Push 4 borders
-for (let x = 0; x < width; x++) {
-  pushPixel(x, 0);
-  pushPixel(x, height - 1);
-}
-for (let y = 0; y < height; y++) {
-  pushPixel(0, y);
-  pushPixel(width - 1, y);
-}
+// Apple touch icon: 180x180 solid brand background (#0f766e) with centered 156x156 mark
+const appleIconInner = await iconMaster.clone().resize(156, 156, { kernel: 'lanczos3' }).png().toBuffer();
+const applePng180 = await sharp({
+  create: {
+    width: 180,
+    height: 180,
+    channels: 4,
+    background: { r: 15, g: 118, b: 110, alpha: 1 },
+  },
+})
+  .composite([{ input: appleIconInner, left: 12, top: 12 }])
+  .png({ compressionLevel: 9 })
+  .toBuffer();
 
-let head = 0;
-while (head < queue.length) {
-  const x = queue[head++];
-  const y = queue[head++];
-  const pIdx = y * width + x;
-  const byteIdx = pIdx * 4;
+// Dark-mode 32x32 icon: extract inverted white circle mark from safemove-logo-teal.png
+// and apply a smooth anti-aliased circular mask (radius 109px centered at 109.5, 109.5).
+const { data: darkCropRaw, info: darkCropInfo } = await sharp(horizTealPath)
+  .extract({ left: 87, top: 87, width: 220, height: 220 })
+  .ensureAlpha()
+  .raw()
+  .toBuffer({ resolveWithObject: true });
 
-  const r = data[byteIdx];
-  const g = data[byteIdx + 1];
-  const b = data[byteIdx + 2];
+const darkMaskedRaw = Buffer.from(darkCropRaw);
+const cx = 109.5;
+const cy = 109.5;
+const innerRadius = 107.5;
+const outerRadius = 109.0;
 
-  // Euclidean distance to background color
-  const dr = r - bgR;
-  const dg = g - bgG;
-  const db = b - bgB;
-  const dist = Math.sqrt(dr * dr + dg * dg + db * db);
-
-  // Dark ring has green dominance and low brightness
-  const isRing = (r < 130 && g < 130 && b < 130 && g > r + 10);
-
-  if (dist < 35 && !isRing) {
-    alphaChannel[pIdx] = 0; // completely transparent
-    pushPixel(x + 1, y);
-    pushPixel(x - 1, y);
-    pushPixel(x, y + 1);
-    pushPixel(x, y - 1);
-  } else if (dist < 75 && !isRing) {
-    // Smooth anti-aliased transition between 35 and 75
-    const t = (dist - 35) / 40; // 0 at 35, 1 at 75
-    // Ease-in-out curve
-    const smoothT = t * t * (3 - 2 * t);
-    alphaChannel[pIdx] = Math.round(smoothT * 255);
+for (let y = 0; y < darkCropInfo.height; y++) {
+  for (let x = 0; x < darkCropInfo.width; x++) {
+    const dist = Math.hypot(x - cx, y - cy);
+    const idx = (y * darkCropInfo.width + x) * 4 + 3;
+    if (dist >= outerRadius) {
+      darkMaskedRaw[idx] = 0;
+    } else if (dist > innerRadius) {
+      const t = 1 - (dist - innerRadius) / (outerRadius - innerRadius);
+      const smooth = t * t * (3 - 2 * t);
+      darkMaskedRaw[idx] = Math.round(darkMaskedRaw[idx] * smooth);
+    }
   }
 }
 
-// Write alpha channel back
-const outBuffer = Buffer.from(data);
-for (let i = 0; i < width * height; i++) {
-  outBuffer[i * 4 + 3] = alphaChannel[i];
-}
+const darkPng32 = await sharp(darkMaskedRaw, {
+  raw: {
+    width: darkCropInfo.width,
+    height: darkCropInfo.height,
+    channels: 4,
+  },
+})
+  .resize(32, 32, { kernel: 'lanczos3' })
+  .png({ compressionLevel: 9 })
+  .toBuffer();
 
-// Center of the logo is (511, 510) and radius ~ 325
-// Crop to an exact centered square of size 670x670 (so diameter ~650 has ~10px padding on each side)
-const cropSize = 672;
-const cx = 511;
-const cy = 510;
-const left = Math.round(cx - cropSize / 2);
-const top = Math.round(cy - cropSize / 2);
+// Horizontal brand lockups for public assets and placeholders
+const horizontalPng = await sharp(horizLightPath).ensureAlpha().png({ compressionLevel: 9 }).toBuffer();
+const bannerPng = await sharp(horizTealPath).ensureAlpha().png({ compressionLevel: 9 }).toBuffer();
+const placeholderLogoPng = await sharp(horizLightPath)
+  .ensureAlpha()
+  .resize(320, 100, { kernel: 'lanczos3' })
+  .png({ compressionLevel: 9 })
+  .toBuffer();
 
-console.log(`Cropping square: left=${left}, top=${top}, size=${cropSize}x${cropSize}`);
-
-const master = await sharp(outBuffer, { raw: { width, height, channels: 4 } })
-  .extract({ left, top, width: cropSize, height: cropSize });
-
-// Generate high-resolution 512x512 logo
-const png512 = await master.clone().resize(512, 512, { kernel: 'lanczos3' }).png().toBuffer();
-const png192 = await master.clone().resize(192, 192, { kernel: 'lanczos3' }).png().toBuffer();
-const png180 = await master.clone().resize(180, 180, { kernel: 'lanczos3' }).png().toBuffer();
-const png48  = await master.clone().resize(48, 48, { kernel: 'lanczos3' }).png().toBuffer();
-const png32  = await master.clone().resize(32, 32, { kernel: 'lanczos3' }).png().toBuffer();
-const png16  = await master.clone().resize(16, 16, { kernel: 'lanczos3' }).png().toBuffer();
-
-import fs from 'node:fs';
-import path from 'node:path';
-
-const webPublic = path.resolve('public');
-const webApp = path.resolve('app');
-
-// Save PNGs
+// Save PNG assets
 fs.writeFileSync(path.join(webPublic, 'logo.png'), png512);
 fs.writeFileSync(path.join(webPublic, 'logo-icon.png'), png192);
+fs.writeFileSync(path.join(webPublic, 'logo-horizontal.png'), horizontalPng);
+fs.writeFileSync(path.join(webPublic, 'logo-banner.png'), bannerPng);
 fs.writeFileSync(path.join(webPublic, 'icon.png'), png192);
 fs.writeFileSync(path.join(webPublic, 'icon-light-32x32.png'), png32);
-fs.writeFileSync(path.join(webPublic, 'icon-dark-32x32.png'), png32);
-fs.writeFileSync(path.join(webPublic, 'apple-icon.png'), png180);
+fs.writeFileSync(path.join(webPublic, 'icon-dark-32x32.png'), darkPng32);
+fs.writeFileSync(path.join(webPublic, 'apple-icon.png'), applePng180);
+fs.writeFileSync(path.join(webPublic, 'placeholder-logo.png'), placeholderLogoPng);
 
 fs.writeFileSync(path.join(webApp, 'icon.png'), png192);
-fs.writeFileSync(path.join(webApp, 'apple-icon.png'), png180);
+fs.writeFileSync(path.join(webApp, 'apple-icon.png'), applePng180);
 
 // Function to build ICO file from PNGs
 function buildIco(images) {
-  // images: array of { width, height, buffer }
   const count = images.length;
   const headerSize = 6;
   const dirEntrySize = 16;
@@ -147,33 +119,41 @@ function buildIco(images) {
     const entry = Buffer.alloc(dirEntrySize);
     entry.writeUInt8(img.width >= 256 ? 0 : img.width, 0);
     entry.writeUInt8(img.height >= 256 ? 0 : img.height, 1);
-    entry.writeUInt8(0, 2); // color palette count
-    entry.writeUInt8(0, 3); // reserved
-    entry.writeUInt16LE(1, 4); // color planes
-    entry.writeUInt16LE(32, 6); // bits per pixel
-    entry.writeUInt32LE(img.buffer.length, 8); // image data size
-    entry.writeUInt32LE(offset, 12); // image data offset
+    entry.writeUInt8(0, 2);
+    entry.writeUInt8(0, 3);
+    entry.writeUInt16LE(1, 4);
+    entry.writeUInt16LE(32, 6);
+    entry.writeUInt32LE(img.buffer.length, 8);
+    entry.writeUInt32LE(offset, 12);
     entries.push(entry);
     offset += img.buffer.length;
   }
 
-  return Buffer.concat([header, ...entries, ...images.map(img => img.buffer)]);
+  return Buffer.concat([header, ...entries, ...images.map((img) => img.buffer)]);
 }
 
 const icoBuffer = buildIco([
   { width: 16, height: 16, buffer: png16 },
   { width: 32, height: 32, buffer: png32 },
-  { width: 48, height: 48, buffer: png48 }
+  { width: 48, height: 48, buffer: png48 },
 ]);
 
 fs.writeFileSync(path.join(webPublic, 'favicon.ico'), icoBuffer);
 fs.writeFileSync(path.join(webApp, 'favicon.ico'), icoBuffer);
 
-// Also generate web/public/icon.svg with embedded high-res base64 image
-const b64 = png512.toString('base64');
+// Generate SVG wrappers with embedded lossless PNGs
+const iconB64 = png512.toString('base64');
 const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
-  <image href="data:image/png;base64,${b64}" width="512" height="512" />
-</svg>`;
+  <image href="data:image/png;base64,${iconB64}" width="512" height="512" />
+</svg>
+`;
 fs.writeFileSync(path.join(webPublic, 'icon.svg'), svgContent, 'utf-8');
 
-console.log('All logo and favicon assets created successfully!');
+const placeholderB64 = placeholderLogoPng.toString('base64');
+const placeholderSvgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100" width="320" height="100">
+  <image href="data:image/png;base64,${placeholderB64}" width="320" height="100" />
+</svg>
+`;
+fs.writeFileSync(path.join(webPublic, 'placeholder-logo.svg'), placeholderSvgContent, 'utf-8');
+
+console.log('All SafeMove brand, favicon, and placeholder assets created successfully!');
